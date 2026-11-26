@@ -23,8 +23,8 @@ def create_dataloaders(trainfile, testfile, num_syndromes):
     train_data = SyndromeDataset(trainfile, num_syndromes)
     test_data = SyndromeDataset(testfile, num_syndromes)
 
-    train_dataloader = torch.utils.data.DataLoader(train_data, batch_size=64, shuffle=True)
-    test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=64, shuffle=False)
+    train_dataloader = torch.utils.data.DataLoader(train_data, batch_size=100, shuffle=True)
+    test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=100, shuffle=False)
 
     return train_dataloader, test_dataloader
 

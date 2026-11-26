@@ -20,14 +20,16 @@ test_filepath = "data/dist_3/generated_code_capacity_data/test_data/cnn_d3_X_p_0
 train_dl, test_dl = create_dataloaders(train_filepath, test_filepath, model_config["model"]["input_dim"])
 
 model = QECNeuralNetwork(model_config["model"]["input_dim"], model_config["model"]["hidden_dim"], model_config["model"]["output_dim"])
-optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
 loss_fn = torch.nn.CrossEntropyLoss()
 
 train_losses = []
-for epoch in range(20):
+for epoch in range(300):
     train_loss = train_epoch(model, train_dl, optimizer, loss_fn, device)
     print(f"Epoch {epoch+1}: Loss = {train_loss}")
     train_losses.append(train_loss)
 
 test_loss = evaluate(model, test_dl, loss_fn, device)
 print(f"Test loss: {test_loss}")
+
+torch.save(model.state_dict(), "model_outputs/model_weights_4.pth")
