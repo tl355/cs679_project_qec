@@ -35,7 +35,8 @@ for p in p_values:
     rows.append((p, ler))
 
 results = np.array(rows)
-np.savetxt("results/X_LERs.txt", results, header="p LER", fmt="%.5f")
+Path("results/dist_3").mkdir(parents=True, exist_ok=True)
+np.savetxt("results/dist_3/X_LERs.txt", results, header="p LER", fmt="%.5f")
 
 fig, ax = plt.subplots()
 ax.plot(*results.T, "o-", markersize=3, label="Neural network")
@@ -46,4 +47,4 @@ for name, style in [("MWPM", "--"), ("PLUT", ":")]:
 
 ax.set(xlabel="Physical X error rate", ylabel="Logical X error rate", title="d = 3")
 ax.legend()
-fig.savefig("results/X_LERs.png", dpi=180, bbox_inches="tight")
+fig.savefig("results//dist_3/X_LERs.png", dpi=180, bbox_inches="tight")

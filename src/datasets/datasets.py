@@ -16,15 +16,15 @@ class SyndromeDataset(torch.utils.data.Dataset):
         return self.inputs[index], self.labels[index]
 
 
-def create_dataloaders(trainfile, testfile, num_syndromes):
+def create_dataloaders(trainfile, testfile, num_syndromes, batch_size=100):
     """
     Reads the provided train and test filepaths and creates the dataloaders.
     """
     train_data = SyndromeDataset(trainfile, num_syndromes)
     test_data = SyndromeDataset(testfile, num_syndromes)
 
-    train_dataloader = torch.utils.data.DataLoader(train_data, batch_size=100, shuffle=True)
-    test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=100, shuffle=False)
+    train_dataloader = torch.utils.data.DataLoader(train_data, batch_size=batch_size, shuffle=True)
+    test_dataloader = torch.utils.data.DataLoader(test_data, batch_size=batch_size, shuffle=False)
 
     return train_dataloader, test_dataloader
 

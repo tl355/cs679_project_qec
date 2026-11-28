@@ -2,4 +2,8 @@
 __pycache__/
 /data/dist_3/generated_depolarizing_data/
 /data/dist_3/generated_code_capacity_data/
+/data/dist_5/generated_depolarizing_data/
+/data/dist_5/generated_code_capacity_data/
+/data/dist_7/generated_depolarizing_data/
+/data/dist_7/generated_code_capacity_data/
 model_outputs/
