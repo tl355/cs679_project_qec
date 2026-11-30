@@ -1,30 +1,76 @@
+"""
+d=7 depolarizing noise: PLUT, MWPM and NN logical error rates.
+Run from the project root. Uses existing evaluation results only (nothing is retrained or re-evaluated).
+
+Logical-error convention (identical for all curves): a decoding attempt fails iff the residual error
+(physical error * full correction) has a logical component. For the NN this equals
+"predicted logical class != true logical class".
+All curves use the same 10^6 test samples per p (identical physical errors and syndromes), so the
+99.9% binomial confidence intervals use the same N.
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 
 N = 1000000
+P_MAX = 0.15
 data_dir = "data/dist_7/generated_depolarizing_data"
+RESULTS = {
+    "PLUT": f"{data_dir}/PLUT_LERs.txt",                        # PLUT_decoder_dep.py
+    "MWPM": f"{data_dir}/MWPM_LERs.txt",
+    "NN": "results/dist_7/depolarizing_NN_LERs.txt",           # evaluate_depolarizing.py
+}
+OUT = f"{data_dir}/depolarizing_d7_LERs.png"
+
 
 def load(name):
-    p, ler = np.loadtxt(f"{data_dir}/{name}_LERs.txt", unpack=True)
-    mask = p <= 0.15
+    p, ler = np.loadtxt(RESULTS[name], unpack=True)
+    mask = p <= P_MAX + 1e-9  # MWPM file also contains the training point p=0.155
     return p[mask], ler[mask]
+
 
 def ci999(ler):
     err = 3.291 * np.sqrt(ler * (1 - ler) / N)
     return np.maximum(0, ler - err), np.minimum(1, ler + err)
 
-fig, ax = plt.subplots(figsize=(6, 4.5))
-for name, color, marker, ms in [("PLUT", "green", "o", 3), ("MWPM", "orange", "s", 2)]:
-    p, ler = load(name)
-    lo, hi = ci999(ler)
-    ax.errorbar(p, ler, yerr=[ler - lo, hi - ler], fmt=marker, color=color, ms=ms, capsize=4, elinewidth=1.2, label=name)
 
-ax.plot([0.07, 0.15], [0.07, 0.15], "k--", label="$p_L = p$")
-ax.set_xlabel("Physical error rate $p$")
-ax.set_ylabel("Logical error rate")
-ax.set_title("Depolarizing noise, d=7")
-ax.legend()
-ax.grid(alpha=0.3)
+# Figure-style: serif font, light blue-grey panel, white grid, no frame
+plt.rcParams.update({
+    "font.family": "serif",
+    "mathtext.fontset": "cm",
+    "axes.facecolor": "#EAEAF2",
+    "axes.edgecolor": "none",
+    "axes.grid": True,
+    "grid.color": "white",
+    "grid.linewidth": 1.2,
+    "axes.axisbelow": True,
+    "xtick.color": "#333333",
+    "ytick.color": "#333333",
+})
+
+# (key, legend label, color, marker, marker size)
+SERIES = [
+    ("PLUT", "PLUT", "#3cb371", "o", 3),
+    ("MWPM", "MWPM", "#d98200", "s", 3),
+    ("NN", "NN", "#0b1f8f", "^", 3.5),
+]
+
+fig, ax = plt.subplots(figsize=(6.4, 4.6))
+ymax = 0
+for key, label, color, marker, ms in SERIES:
+    p, ler = load(key)
+    lo, hi = ci999(ler)
+    ymax = max(ymax, hi.max())
+    ax.errorbar(p, ler, yerr=[ler - lo, hi - ler], fmt=marker, color=color, ms=ms,
+                capsize=3, elinewidth=1.0, capthick=1.0, label=label, zorder=3)
+
+ax.plot([0.07, P_MAX], [0.07, P_MAX], "k--", lw=1.4, label="$p_L = p$", zorder=2)
+ax.set_xlim(0.0685, 0.1515)
+ax.set_ylim(0, 1.12 * ymax)
+ax.set_xlabel("physical error rate", fontsize=12)
+ax.set_ylabel("logical error rate", fontsize=12)
+ax.set_title("$d = 7$, depolarizing noise", fontsize=13)
+ax.tick_params(length=0, labelsize=10)
+ax.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="none", framealpha=0.9, fontsize=9)
 fig.tight_layout()
-plt.savefig(f"{data_dir}/depolarizing_d7_LERs.png", dpi=300)
-plt.show()
+plt.savefig(OUT, dpi=300)
+print("saved", OUT)
