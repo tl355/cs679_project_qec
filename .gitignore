@@ -1,1 +1,6 @@
 .venv/
+__pycache__/
+/data/dist_3/generated_depolarizing_data/
+/data/dist_3/generated_code_capacity_data/
+/data/
+/data.zip

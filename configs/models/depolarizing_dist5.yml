@@ -1,0 +1,4 @@
+model:
+  input_dim: 24
+  hidden_dim: 660
+  output_dim: 4

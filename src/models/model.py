@@ -11,7 +11,8 @@ class QECNeuralNetwork(nn.Module):
 
 
     def forward(self, x):
-        y = self.lyr(x)
+        y = self.lyr1(x)
         y = self.activation(-y)
         y = self.lyr2(y)
+        y = self.activation(-y)
         return y
